@@ -10,19 +10,11 @@ using namespace roboticslab;
 
 // ------------------- IAxisInfo related ------------------------------------
 
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
 yarp::dev::ReturnValue AmorControlBoard::getAxisName(int axis, std::string & name)
-#else
-bool AmorControlBoard::getAxisName(int axis, std::string & name)
-#endif
 {
     if (!indexWithinRange(axis))
     {
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
-    return yarp::dev::ReturnValue_error_input_out_of_bounds;
-#else
-    return false;
-#endif
+        return yarp::dev::ReturnValue_error_input_out_of_bounds;
     }
 
     switch (axis)
@@ -50,48 +42,24 @@ bool AmorControlBoard::getAxisName(int axis, std::string & name)
             break;
         default:
             yCError(ACB) << "Unrecognized axis:" << axis;
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
             return yarp::dev::ReturnValue_error_input_out_of_bounds;
-#else
-            return false;
-#endif
     }
 
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
     return yarp::dev::ReturnValue_ok;
-#else
-    return true;
-#endif
 }
 
 // -----------------------------------------------------------------------------
 
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
 yarp::dev::ReturnValue AmorControlBoard::getJointType(int axis, yarp::dev::JointTypeEnum & type)
-#else
-bool AmorControlBoard::getJointType(int axis, yarp::dev::JointTypeEnum & type)
-#endif
 {
     if (!indexWithinRange(axis))
     {
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
-    return yarp::dev::ReturnValue_error_input_out_of_bounds;
-#else
-    return false;
-#endif
+        return yarp::dev::ReturnValue_error_input_out_of_bounds;
     }
 
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
     type = yarp::dev::JointTypeEnum::VOCAB_JOINTTYPE_REVOLUTE;
-#else
-    type = yarp::dev::VOCAB_JOINTTYPE_REVOLUTE;
-#endif
 
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
     return yarp::dev::ReturnValue_ok;
-#else
-    return true;
-#endif
 }
 
 // -----------------------------------------------------------------------------

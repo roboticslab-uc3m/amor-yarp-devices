@@ -2,8 +2,6 @@
 
 #include "AmorCartesianControl.hpp"
 
-#include <yarp/conf/version.h>
-
 #include <yarp/os/LogStream.h>
 #include <yarp/os/Time.h>
 #include <yarp/os/Vocab.h>
@@ -22,11 +20,7 @@ yarp::dev::ReturnValue AmorCartesianControl::getState(ControllerState & state)
     if (std::lock_guard lock(*handleMutex); amor_get_cartesian_position(handle, positions) != AMOR_SUCCESS)
     {
         yCError(ACC) << "amor_get_cartesian_position() failed:" << amor_error();
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
         return yarp::dev::ReturnValue_error_method_failed;
-#else
-        return yarp::dev::ReturnValue::return_code::return_value_error_method_failed;
-#endif
     }
 
     state.x.resize(6);
@@ -56,11 +50,7 @@ yarp::dev::ReturnValue AmorCartesianControl::solvePose(const std::vector<double>
     if (std::lock_guard lock(*handleMutex); amor_get_actual_positions(handle, &positions) != AMOR_SUCCESS)
     {
         yCError(ACC) << "amor_get_actual_positions() failed:" << amor_error();
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
         return yarp::dev::ReturnValue_error_method_failed;
-#else
-        return yarp::dev::ReturnValue::return_code::return_value_error_method_failed;
-#endif
     }
 
     std::vector<double> currentQ(AMOR_NUM_JOINTS);
@@ -73,11 +63,7 @@ yarp::dev::ReturnValue AmorCartesianControl::solvePose(const std::vector<double>
     if (!iCartesianSolver->inverseKinematics(xd, currentQ, q, referenceFrame))
     {
         yCError(ACC) << "invKin() failed";
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
         return yarp::dev::ReturnValue_error_method_failed;
-#else
-        return yarp::dev::ReturnValue::return_code::return_value_error_method_failed;
-#endif
     }
 
     return yarp::dev::ReturnValue_ok;
@@ -92,11 +78,7 @@ yarp::dev::ReturnValue AmorCartesianControl::moveJoint(const std::vector<double>
     if (!solvePose(xd, qd))
     {
         yCError(ACC) << "solvePose() failed";
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
         return yarp::dev::ReturnValue_error_method_failed;
-#else
-        return yarp::dev::ReturnValue::return_code::return_value_error_method_failed;
-#endif
     }
 
     AMOR_VECTOR7 positions;
@@ -109,11 +91,7 @@ yarp::dev::ReturnValue AmorCartesianControl::moveJoint(const std::vector<double>
     if (std::lock_guard lock(*handleMutex); amor_set_positions(handle, positions) != AMOR_SUCCESS)
     {
         yCError(ACC) << "amor_set_positions() failed:" << amor_error();
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
         return yarp::dev::ReturnValue_error_method_failed;
-#else
-        return yarp::dev::ReturnValue::return_code::return_value_error_method_failed;
-#endif
     }
 
     currentState = Mode::MOVEJ;
@@ -134,11 +112,7 @@ yarp::dev::ReturnValue AmorCartesianControl::moveLinear(const std::vector<double
         if (std::lock_guard lock(*handleMutex); amor_get_actual_positions(handle, &positions) != AMOR_SUCCESS)
         {
             yCError(ACC) << "amor_get_actual_positions() failed:" << amor_error();
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
             return yarp::dev::ReturnValue_error_method_failed;
-#else
-            return yarp::dev::ReturnValue::return_code::return_value_error_method_failed;
-#endif
         }
 
         std::vector<double> currentQ(AMOR_NUM_JOINTS);
@@ -153,21 +127,13 @@ yarp::dev::ReturnValue AmorCartesianControl::moveLinear(const std::vector<double
         if (!iCartesianSolver->forwardKinematics(currentQ, x_base_tcp))
         {
             yCError(ACC) << "forwardKinematics() failed";
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
             return yarp::dev::ReturnValue_error_method_failed;
-#else
-            return yarp::dev::ReturnValue::return_code::return_value_error_method_failed;
-#endif
         }
 
         if (!iCartesianSolver->changeOrigin(xd, x_base_tcp, xd_obj))
         {
             yCError(ACC) << "changeOrigin() failed";
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
             return yarp::dev::ReturnValue_error_method_failed;
-#else
-            return yarp::dev::ReturnValue::return_code::return_value_error_method_failed;
-#endif
         }
     }
     else
@@ -192,11 +158,7 @@ yarp::dev::ReturnValue AmorCartesianControl::moveLinear(const std::vector<double
     if (std::lock_guard lock(*handleMutex); amor_set_cartesian_positions(handle, positions) != AMOR_SUCCESS)
     {
         yCError(ACC) << "amor_set_cartesian_positions() failed:" << amor_error();
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
         return yarp::dev::ReturnValue_error_method_failed;
-#else
-        return yarp::dev::ReturnValue::return_code::return_value_error_method_failed;
-#endif
     }
 
     currentState = Mode::MOVEL;
@@ -211,11 +173,7 @@ yarp::dev::ReturnValue AmorCartesianControl::moveVelocity(const std::vector<doub
     if (referenceFrame == ICartesianSolver::Frame::TCP)
     {
         yCWarning(ACC) << "TCP frame not supported yet in movv command";
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
         return yarp::dev::ReturnValue_error_not_ready;
-#else
-        return yarp::dev::ReturnValue::return_code::return_value_error_not_ready;
-#endif
     }
 
     ControllerState state;
@@ -223,11 +181,7 @@ yarp::dev::ReturnValue AmorCartesianControl::moveVelocity(const std::vector<doub
     if (!getState(state))
     {
         yCError(ACC) << "getState() failed";
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
         return yarp::dev::ReturnValue_error_method_failed;
-#else
-        return yarp::dev::ReturnValue::return_code::return_value_error_method_failed;
-#endif
     }
 
     std::vector<double> xdotd_rpy;
@@ -248,11 +202,7 @@ yarp::dev::ReturnValue AmorCartesianControl::moveVelocity(const std::vector<doub
     if (std::lock_guard lock(*handleMutex); amor_set_cartesian_velocities(handle, velocities) != AMOR_SUCCESS)
     {
         yCError(ACC) << "amor_set_cartesian_velocities() failed:" << amor_error();
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
         return yarp::dev::ReturnValue_error_method_failed;
-#else
-        return yarp::dev::ReturnValue::return_code::return_value_error_method_failed;
-#endif
     }
 
     currentState = Mode::MOVEV;
@@ -265,11 +215,7 @@ yarp::dev::ReturnValue AmorCartesianControl::moveVelocity(const std::vector<doub
 yarp::dev::ReturnValue AmorCartesianControl::gravityCompensation()
 {
     yCWarning(ACC) << "gravityCompensation() not implemented";
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
     return yarp::dev::ReturnValue_error_not_implemented_by_device;
-#else
-    return yarp::dev::ReturnValue::return_code::return_value_error_not_implemented_by_device;
-#endif
 }
 
 // -----------------------------------------------------------------------------
@@ -277,11 +223,7 @@ yarp::dev::ReturnValue AmorCartesianControl::gravityCompensation()
 yarp::dev::ReturnValue AmorCartesianControl::forceControl(const std::vector<double> & fd)
 {
     yCWarning(ACC) << "forceControl() not implemented";
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
     return yarp::dev::ReturnValue_error_not_implemented_by_device;
-#else
-    return yarp::dev::ReturnValue::return_code::return_value_error_not_implemented_by_device;
-#endif
 }
 
 // -----------------------------------------------------------------------------
@@ -293,11 +235,7 @@ yarp::dev::ReturnValue AmorCartesianControl::stopControl()
     if (std::lock_guard lock(*handleMutex); amor_controlled_stop(handle) != AMOR_SUCCESS)
     {
         yCError(ACC) << "amor_controlled_stop() failed:" << amor_error();
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
         return yarp::dev::ReturnValue_error_method_failed;
-#else
-        return yarp::dev::ReturnValue::return_code::return_value_error_method_failed;
-#endif
     }
 
     return yarp::dev::ReturnValue_ok;
@@ -308,11 +246,7 @@ yarp::dev::ReturnValue AmorCartesianControl::stopControl()
 yarp::dev::ReturnValue AmorCartesianControl::changeTool(const std::vector<double> & x)
 {
     yCWarning(ACC) << "changeTool() not supported on ACC";
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
     return yarp::dev::ReturnValue_error_not_implemented_by_device;
-#else
-    return yarp::dev::ReturnValue::return_code::return_value_error_not_implemented_by_device;
-#endif
 }
 
 // -----------------------------------------------------------------------------
@@ -334,21 +268,13 @@ yarp::dev::ReturnValue AmorCartesianControl::actuateTool(Actuator command)
         break;
     default:
         yCError(ACC) << "Unrecognized act() command" << yarp::os::Vocab32::decode(static_cast<yarp::conf::vocab32_t>(command));
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
         return yarp::dev::ReturnValue_error_input_out_of_bounds;
-#else
-        return yarp::dev::ReturnValue::return_code::return_value_error_method_failed;
-#endif
     }
 
     if (std::lock_guard lock(*handleMutex); amor_command(handle) != AMOR_SUCCESS)
     {
         yCError(ACC) << "amor_command() failed:" << amor_error();
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
         return yarp::dev::ReturnValue_error_method_failed;
-#else
-        return yarp::dev::ReturnValue::return_code::return_value_error_method_failed;
-#endif
     }
 
     return yarp::dev::ReturnValue_ok;
@@ -422,11 +348,7 @@ yarp::dev::ReturnValue AmorCartesianControl::setParameter(Config vocab, config_v
     if (currentState != Mode::NONE)
     {
         yCError(ACC) << "Unable to set config parameter while controlling";
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
         return yarp::dev::ReturnValue_error_not_ready;
-#else
-        return yarp::dev::ReturnValue::return_code::return_value_error_not_ready;
-#endif
     }
 
     switch (vocab)
@@ -435,11 +357,7 @@ yarp::dev::ReturnValue AmorCartesianControl::setParameter(Config vocab, config_v
         if (std::get<double>(value) < 0.0)
         {
             yCError(ACC) << "Controller gain cannot be negative";
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
             return yarp::dev::ReturnValue_error_input_out_of_bounds;
-#else
-            return yarp::dev::ReturnValue::return_code::return_value_error_method_failed;
-#endif
         }
         gain = std::get<double>(value);
         break;
@@ -448,22 +366,14 @@ yarp::dev::ReturnValue AmorCartesianControl::setParameter(Config vocab, config_v
             std::get<yarp::conf::vocab32_t>(value) != static_cast<yarp::conf::vocab32_t>(ICartesianSolver::Frame::TCP))
         {
             yCError(ACC) << "Unrecognized or unsupported reference frame vocab";
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
             return yarp::dev::ReturnValue_error_input_out_of_bounds;
-#else
-            return yarp::dev::ReturnValue::return_code::return_value_error_method_failed;
-#endif
         }
         referenceFrame = static_cast<ICartesianSolver::Frame>(std::get<yarp::conf::vocab32_t>(value));
         break;
     default:
         yCError(ACC) << "Unrecognized or unsupported config parameter key:"
                      << yarp::os::Vocab32::decode(static_cast<yarp::conf::vocab32_t>(vocab));
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
         return yarp::dev::ReturnValue_error_input_out_of_bounds;
-#else
-        return yarp::dev::ReturnValue::return_code::return_value_error_method_failed;
-#endif
     }
 
     return yarp::dev::ReturnValue_ok;
@@ -484,11 +394,7 @@ yarp::dev::ReturnValue AmorCartesianControl::getParameter(Config vocab, config_v
     default:
         yCError(ACC) << "Unrecognized or unsupported config parameter key:"
                      << yarp::os::Vocab32::decode(static_cast<yarp::conf::vocab32_t>(vocab));
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
         return yarp::dev::ReturnValue_error_input_out_of_bounds;
-#else
-        return yarp::dev::ReturnValue::return_code::return_value_error_method_failed;
-#endif
     }
 
     return yarp::dev::ReturnValue_ok;
@@ -501,11 +407,7 @@ yarp::dev::ReturnValue AmorCartesianControl::setParameters(const config_map_t & 
     if (currentState != Mode::NONE)
     {
         yCError(ACC) << "Unable to set config parameters while controlling";
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
         return yarp::dev::ReturnValue_error_not_ready;
-#else
-        return yarp::dev::ReturnValue::return_code::return_value_error_not_ready;
-#endif
     }
 
     bool ok = true;
@@ -515,12 +417,7 @@ yarp::dev::ReturnValue AmorCartesianControl::setParameters(const config_map_t & 
         ok &= setParameter(vocab, value);
     }
 
-    return ok ? yarp::dev::ReturnValue_ok
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
-              : yarp::dev::ReturnValue_error_method_failed;
-#else
-              : yarp::dev::ReturnValue::return_code::return_value_error_method_failed;
-#endif
+    return ok ? yarp::dev::ReturnValue_ok : yarp::dev::ReturnValue_error_method_failed;
 }
 
 // -----------------------------------------------------------------------------
